@@ -406,6 +406,31 @@
   color: #374151;
 }
 
+.form-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.btn-ai {
+  padding: 0.32rem 0.75rem;
+  font-size: 0.82rem;
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+
+.btn-ai:hover:not(:disabled) {
+  background-color: #dbeafe;
+}
+
+.field-error {
+  margin: 0.2rem 0 0;
+  font-size: 0.85rem;
+  color: #dc2626;
+}
+
 .form-group input,
 .form-group textarea {
   width: 100%;

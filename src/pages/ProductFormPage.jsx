@@ -15,6 +15,8 @@ function ProductFormPage({ productId, onNavigate }) {
   const [loading, setLoading] = useState(isEdit);
   const [loadError, setLoadError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -58,10 +60,44 @@ function ProductFormPage({ productId, onNavigate }) {
 
   function handleChange(e) {
     const { name, value, type, checked } = e.target;
+    if (name === "name" || name === "description") {
+      setAiError("");
+    }
     setForm((prev) => ({
       ...prev,
       [name]: type === "checkbox" ? checked : value,
     }));
+  }
+
+  async function handleGenerateDescription() {
+    setAiError("");
+    const trimmedName = form.name.trim();
+
+    if (!trimmedName) {
+      setAiError("აღწერის დასაგენერირებლად ჯერ შეიყვანეთ პროდუქტის სახელი.");
+      return;
+    }
+
+    setAiLoading(true);
+    try {
+      const { data } = await api.post("/ai/description", {
+        title: trimmedName,
+      });
+      if (typeof data?.description === "string" && data.description.trim()) {
+        setForm((prev) => ({
+          ...prev,
+          description: data.description,
+        }));
+      } else {
+        setAiError("AI-მ აღწერა ვერ დააგენერირა.");
+      }
+    } catch (err) {
+      setAiError(
+        err.response?.data?.message || "AI აღწერის გენერირება ვერ მოხერხდა."
+      );
+    } finally {
+      setAiLoading(false);
+    }
   }
 
   async function handleSubmit(e) {
@@ -209,7 +245,17 @@ function ProductFormPage({ productId, onNavigate }) {
           </div>
 
           <div className="form-group">
-            <label htmlFor="description">აღწერა</label>
+            <div className="form-label-row">
+              <label htmlFor="description">აღწერა</label>
+              <button
+                type="button"
+                className="btn btn-ai"
+                onClick={handleGenerateDescription}
+                disabled={aiLoading || submitting || !form.name.trim()}
+              >
+                {aiLoading ? "Generating..." : "Generate with AI"}
+              </button>
+            </div>
             <textarea
               id="description"
               name="description"
@@ -218,6 +264,11 @@ function ProductFormPage({ productId, onNavigate }) {
               onChange={handleChange}
               placeholder="პროდუქტის მოკლე აღწერა..."
             />
+            {aiError && (
+              <p className="field-error" role="alert">
+                {aiError}
+              </p>
+            )}
           </div>
 
           <label className="checkbox-group">
